@@ -14,8 +14,8 @@
     },
     {
       "parameters": {
-        "fromEmail": "santiagoaragon.sistemas@gmail.com",
-        "toEmail": "santiagoaragon.sistemas@gmail.com",
+        "fromEmail": "alertas@configurado-en-n8n.invalid",
+        "toEmail": "alertas@configurado-en-n8n.invalid",
         "subject": "={{ '🛑 [n8n] Falló: ' + $json.workflow.name }}",
         "emailFormat": "text",
         "text": "={{ 'Workflow: ' + $json.workflow.name + '\\nNodo: ' + ($json.execution.lastNodeExecuted || '?') + '\\nError: ' + ($json.execution.error && $json.execution.error.message) + '\\nEjecución: ' + $json.execution.url }}",
