@@ -10,6 +10,7 @@ export const cop = (n) => '$' + Math.round(Number(n)).toLocaleString('es-CO') + 
 
 // Reglas de app/bonos/page.tsx: bono de $25.000 para juegos de más de $99.000 y de $15.000 para los demás;
 // hasta $59.000 bono garantizado, de $60.000 a $99.000 eliges juego de regalo o bono, desde $100.000 regalo + bono.
+/** @param {number | string} precio */
 export function bonoDe(precio) {
   const p = Number(precio);
   const valor = p > 99000 ? 25000 : 15000;
@@ -42,6 +43,7 @@ export const LIMITE = { facebook: 2000, instagram: 2200 };
 
 // Formato según el día (1 = lunes … 7 = domingo). Lunes y miércoles necesitan otros juegos; viernes y sábado, un juego
 // del tramo que anuncian (el título no puede prometer un premio que ese precio no da). Si no, juego del día.
+/** @param {number} dia @param {any[] | undefined} extras @param {number | string} precio */
 export function formatoDe(dia, extras, precio) {
   const n = Array.isArray(extras) ? extras.length : 0;
   const tipo = bonoDe(precio).tipo;
@@ -53,6 +55,10 @@ export function formatoDe(dia, extras, precio) {
   return 'dia';
 }
 
+/**
+ * @param {any} p
+ * @param {{ red: string, dia: number | string, extras?: any[], rnd?: () => number }} opciones
+ */
 export function armarCopy(p, { red, dia, extras = [], rnd = Math.random }) {
   if (red !== 'facebook' && red !== 'instagram') throw new Error(`red desconocida: ${red}`);
   if (!p || !p.slug || !p.image_url || !(Number(p.price) > 0)) {

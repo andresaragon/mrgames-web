@@ -1,9 +1,7 @@
 import { readFileSync } from "node:fs"
 import path from "node:path"
 import { describe, expect, it } from "vitest"
-// @ts-expect-error módulo JS sin tipos (se inserta tal cual en n8n)
 import { armarCopy, bonoDe, formatoDe } from "../n8n/copy/armar-copy.js"
-// @ts-expect-error script JS sin tipos
 import { REDES, codigoNodo, consulta, generar, parchearExport } from "../scripts/n8n-copy.mjs"
 
 const juego = { id: 1, name: "Forza Horizon 5", slug: "forza-horizon-5", price: 89000, platform: "Xbox", image_url: "https://x/a.jpg" }
@@ -12,6 +10,7 @@ const extras = [
   { name: "Starfield", slug: "starfield", price: 120000, platform: "Xbox" },
 ]
 const fijo = () => 0
+const redes = Object.keys(REDES) as Array<keyof typeof REDES>
 
 describe("bonoDe sigue las reglas publicadas en /bonos", () => {
   it.each([
@@ -123,14 +122,14 @@ describe("armarCopy", () => {
 
 describe("workflows generados", () => {
   it("los JSON del repo están al día con el módulo y la consulta", () => {
-    for (const red of Object.keys(REDES)) {
+    for (const red of redes) {
       const actual = readFileSync(path.resolve(__dirname, "..", REDES[red].archivo), "utf8")
       expect(generar(red)).toBe(actual)
     }
   })
 
   it("el código del nodo corre como en n8n para cada red y día", () => {
-    for (const red of Object.keys(REDES)) {
+    for (const red of redes) {
       const nodo = new Function("$input", codigoNodo(red))
       for (let dia = 1; dia <= 7; dia++) {
         const [{ json }] = nodo({ first: () => ({ json: { ...juego, dia: String(dia), extras } }) })
@@ -148,17 +147,17 @@ describe("workflows generados", () => {
   it("la consulta usa la tabla de cada red y no deja marcadores", () => {
     expect(consulta("facebook")).toContain("public.fb_posts")
     expect(consulta("instagram")).toContain("public.ig_posts")
-    for (const red of Object.keys(REDES)) expect(consulta(red)).not.toContain("{{")
+    for (const red of redes) expect(consulta(red)).not.toContain("{{")
   })
 
   it("el repo público no guarda correos reales", () => {
-    for (const red of Object.keys(REDES)) {
+    for (const red of redes) {
       expect(readFileSync(path.resolve(__dirname, "..", REDES[red].archivo), "utf8")).not.toMatch(/@gmail\.com/i)
     }
   })
 
   it("el parche del export vivo cambia solo los dos nodos y conserva lo demás", () => {
-    for (const red of Object.keys(REDES)) {
+    for (const red of redes) {
       const vivo = JSON.parse(readFileSync(path.resolve(__dirname, "..", REDES[red].archivo), "utf8"))
       vivo.id = "ID-VIVO"
       for (const n of vivo.nodes) if (n.name === "Armar copy") n.parameters.jsCode = "viejo"
