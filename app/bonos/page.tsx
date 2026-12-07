@@ -56,15 +56,6 @@ export default function BonosPage() {
           </p>
         </div>
 
-        <h2 className="font-display mb-6 text-2xl font-bold uppercase">Comparte y gana</h2>
-        <div className="card-glow mb-12 rounded-xl p-6">
-          <p className="text-gray-300">
-            Comparte nuestra página con mínimo <span className="font-semibold text-white">10 personas</span> que nos empiecen a seguir,
-            y obtén un bono de <span className="font-display font-bold text-red-400">$15.000</span> para cualquier juego, de cualquier valor.
-            Este bono se puede sumar con los demás.
-          </p>
-        </div>
-
         <div className="text-center">
           <p className="mb-4 text-gray-400">¿Ya cumples con alguna de estas condiciones?</p>
           <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className="btn-primary inline-block">Reclamar por WhatsApp</a>
