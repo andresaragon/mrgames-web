@@ -14,7 +14,7 @@ export const REDES = {
   facebook: {
     archivo: 'n8n/mr_games_facebook_auto_post.json',
     tabla: 'fb_posts',
-    filtroImagen: 'p.image_url is not null',
+    filtroImagen: "p.image_url ~* '\\.(jpe?g|png)(\\?|$)'",
     guarda: '',
   },
   instagram: {

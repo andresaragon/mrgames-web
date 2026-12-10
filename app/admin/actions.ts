@@ -5,6 +5,7 @@ import { cookies } from "next/headers"
 import { createAdminClient } from "@/utils/supabase/admin"
 import { createClient } from "@/utils/supabase/server"
 import { requireAdmin } from "@/utils/supabase/require-admin"
+import { getCloudflareContext } from "@opennextjs/cloudflare"
 
 export interface AdminProduct {
   id: string
@@ -262,16 +263,34 @@ export async function searchCoverSGDB(gameName: string, targetSlug?: string) {
   }
 
   const imgBuffer = Buffer.from(await imgRes.arrayBuffer())
-  const isPng = chosenGrid.url.toLowerCase().endsWith('.png')
-  const ext = isPng ? 'png' : 'jpg'
   const fileSlug = targetSlug || gameName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')
+
+  // Portadas siempre en WebP (máx. 600x900, sin ampliar). Workers no tiene sharp:
+  // se usa el binding IMAGES de Cloudflare (el mismo que optimiza next/image).
+  let body: Uint8Array = imgBuffer
+  let ext = chosenGrid.url.toLowerCase().endsWith('.png') ? 'png' : 'jpg'
+  let contentType = ext === 'png' ? 'image/png' : 'image/jpeg'
+  try {
+    const { env } = await getCloudflareContext({ async: true })
+    if (!env.IMAGES) throw new Error('binding IMAGES no disponible')
+    const result = await env.IMAGES
+      .input(new Blob([imgBuffer]).stream())
+      .transform({ width: 600, height: 900, fit: 'scale-down' })
+      .output({ format: 'image/webp', quality: 80 })
+    body = new Uint8Array(await result.response().arrayBuffer())
+    ext = 'webp'
+    contentType = 'image/webp'
+  } catch (e) {
+    console.warn('No se pudo convertir a WebP; se sube el original:', e)
+  }
   const storagePath = `covers/${fileSlug}.${ext}`
 
   const admin = createAdminClient()
   const { error: uploadError } = await admin.storage
     .from('product-images')
-    .upload(storagePath, imgBuffer, {
-      contentType: isPng ? 'image/png' : 'image/jpeg',
+    .upload(storagePath, body, {
+      contentType,
+      cacheControl: '31536000',
       upsert: true,
     })
 

@@ -217,15 +217,19 @@ async function main() {
       }
 
       // Descargar imagen
-      const imgBuffer = await downloadBuffer(cover.coverUrl);
-      const ext = cover.coverUrl.toLowerCase().endsWith('.png') ? 'png' : 'jpg';
+      const imgBuffer = await require('sharp')(await downloadBuffer(cover.coverUrl))
+        .resize({ width: 600, height: 900, fit: 'inside', withoutEnlargement: true })
+        .webp({ quality: 80 })
+        .toBuffer();
+      const ext = 'webp'; // portadas siempre en WebP (máx. 600x900, sin ampliar)
       const storagePath = `covers/${p.slug}.${ext}`;
 
       // Subir a Supabase Storage
       const { error: uploadError } = await supabase.storage
         .from(BUCKET)
         .upload(storagePath, imgBuffer, {
-          contentType: ext === 'png' ? 'image/png' : 'image/jpeg',
+          contentType: 'image/webp',
+          cacheControl: '31536000',
           upsert: true,
         });
 
