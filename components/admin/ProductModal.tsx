@@ -309,7 +309,7 @@ function ProductForm({
                   type="url"
                   value={imageUrl}
                   onChange={(e) => setImageUrl(e.target.value)}
-                  placeholder="https://...supabase.co/.../covers/juego.png"
+                  placeholder="https://...supabase.co/.../covers/juego.webp"
                   className="input-field text-xs text-gray-300 font-mono"
                 />
                 <p className="text-[11px] text-gray-500 mt-1.5">
