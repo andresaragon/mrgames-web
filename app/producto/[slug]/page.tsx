@@ -6,6 +6,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 import ProductActions from '@/components/ProductActions'
 import { getProductBadge } from '@/utils/badges'
+import { SITE_URL, descripcionProducto, jsonLdProducto, serializarJsonLd } from '@/utils/seo'
 
 interface Product {
   id: string
@@ -42,18 +43,16 @@ export async function generateMetadata({
   }
 
   const title = `${product.name} (${product.platform || 'Digital'})`
-  const description =
-    product.price > 0
-      ? `Juego digital garantizado para ${product.platform || 'tu consola'} · Ref. $${product.price.toLocaleString('es-CO')} COP. Consulta disponibilidad y cotiza combos por WhatsApp.`
-      : `Juego digital garantizado para ${product.platform || 'tu consola'}. Consulta disponibilidad y arma tu combo en WhatsApp.`
+  const description = descripcionProducto({ ...product, slug })
 
   return {
     title,
     description,
+    alternates: { canonical: `/producto/${slug}` },
     openGraph: {
       title: `${product.name} | MrGames`,
       description,
-      url: `https://mrgames.com.co/producto/${slug}`,
+      url: `${SITE_URL}/producto/${slug}`,
       siteName: 'MrGames',
       locale: 'es_CO',
       type: 'website',
@@ -136,6 +135,10 @@ export default async function ProductPage({
 
   return (
     <main className="w-full max-w-5xl mx-auto p-6 md:p-10">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializarJsonLd(jsonLdProducto(product)) }}
+      />
       {/* Breadcrumbs de Navegación */}
       <nav aria-label="Migas de pan" className="mb-6 flex flex-wrap items-center gap-2 text-xs text-gray-400">
         <Link href="/" className="hover:text-white transition-colors">

@@ -1,3 +1,11 @@
+import type { Metadata } from 'next'
+
+export const metadata: Metadata = {
+  title: 'Bonos y juegos de regalo',
+  description: 'Bonos y juegos de regalo al comprar videojuegos digitales en MrGames. Consulta las condiciones por WhatsApp.',
+  alternates: { canonical: '/bonos' },
+}
+
 const WHATSAPP_NUMBER = "573235045163"
 const whatsappMessage = encodeURIComponent("Hola, quiero saber más sobre los bonos y juegos de regalo de MrGames")
 const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${whatsappMessage}`

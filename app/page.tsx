@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import { createClient } from '@/utils/supabase/server'
 import { cookies } from 'next/headers'
 import Link from 'next/link'
@@ -6,6 +7,7 @@ import { Suspense } from 'react'
 import CatalogFilters from '@/components/CatalogFilters'
 import HowItWorks from '@/components/HowItWorks'
 import { getProductBadge } from '@/utils/badges'
+import { metadataCatalogo } from '@/utils/seo'
 
 interface Product {
   id: string
@@ -19,11 +21,15 @@ interface Product {
 
 const PAGE_SIZE = 24
 
-export default async function Home({
-  searchParams,
-}: {
+interface HomeProps {
   searchParams: Promise<{ q?: string; platform?: string; page?: string }>
-}) {
+}
+
+export async function generateMetadata({ searchParams }: HomeProps): Promise<Metadata> {
+  return metadataCatalogo(await searchParams)
+}
+
+export default async function Home({ searchParams }: HomeProps) {
   const { q, platform, page } = await searchParams
   const currentPage = Math.max(1, parseInt(page || '1', 10) || 1)
   const from = (currentPage - 1) * PAGE_SIZE

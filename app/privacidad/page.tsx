@@ -3,6 +3,7 @@ import type { Metadata } from 'next'
 export const metadata: Metadata = {
   title: 'Política de privacidad',
   description: 'Política de privacidad y tratamiento de datos personales de MrGames (Ley 1581 de 2012).',
+  alternates: { canonical: '/privacidad' },
 }
 
 const WHATSAPP_NUMBER = "573235045163"

@@ -5,6 +5,7 @@ import { CartProvider } from '@/context/CartContext'
 import Header from '@/components/Header'
 import FloatingWhatsApp from '@/components/FloatingWhatsApp'
 import Footer from '@/components/Footer'
+import { SITE_URL } from '@/utils/seo'
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -21,7 +22,7 @@ const rajdhani = Rajdhani({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://mrgames.com.co'),
+  metadataBase: new URL(SITE_URL),
   title: {
     default: "MrGames — Tienda de Videojuegos",
     template: "%s | MrGames",
@@ -40,7 +41,7 @@ export const metadata: Metadata = {
     title: "MrGames — Tu próximo juego te espera",
     description:
       "Catálogo de más de 600 videojuegos destacados para Xbox, PlayStation, Switch y PC. Consulta disponibilidad y cotiza combos por WhatsApp.",
-    url: "https://mrgames.com.co",
+    url: SITE_URL,
     siteName: "MrGames",
     locale: "es_CO",
     type: "website",
@@ -56,7 +57,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
-      lang="en"
+      lang="es-CO"
       className={`${geistSans.variable} ${geistMono.variable} ${rajdhani.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-navy-950 text-gray-100">
